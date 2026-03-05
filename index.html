@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Grid</title>
+    <style>
+        body {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: sans-serif;
+            padding: 20px;
+        }
+        .grid-container {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 600px) {
+            .grid-container {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .box {
+            aspect-ratio: 1 / 1;
+            background-color: #3498db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: transform 0.1s;
+        }
+        .box:active {
+            transform: scale(0.95);
+        }
+        .controls {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 400px;
+            margin: 20px auto 40px;
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .controls label {
+            font-size: 1.1rem;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        #loop-slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: #dfe6e9;
+            outline: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        #loop-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #673ab7;
+            cursor: pointer;
+            border-radius: 50%;
+            border: 2px solid white;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: background 0.2s;
+        }
+        #loop-slider::-webkit-slider-thumb:hover {
+            background: #512da8;
+        }
+        #slider-value {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #673ab7;
+            background: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <label for="loop-slider">Increase the GPU consumption:</label>
+        <input type="range" id="loop-slider" min="0" max="100" value="0">
+        <span id="slider-value">0%</span>
+    </div>
+
+    <div class="grid-container" id="grid">
+    </div>
+
+    <script>
+        const grid = document.getElementById('grid');
+        const loopSlider = document.getElementById('loop-slider');
+        const sliderValueDisplay = document.getElementById('slider-value');
+
+        function getRandomColor() {
+            const h = Math.floor(Math.random() * 360);
+            const s = Math.floor(Math.random() * 100);
+            const l = Math.floor(Math.random() * 100);
+            return `hsl(${h}, ${s}%, ${l}%)`;
+        }
+
+        for (let i = 0; i < 60; i++) {
+            const box = document.createElement('div');
+            box.className = 'box';
+            
+            // Set initial random color
+            box.style.backgroundColor = getRandomColor();
+            
+            // Randomly change color every 200-700ms for a faster effect
+            setInterval(() => {
+                box.style.backgroundColor = getRandomColor();
+            }, 200 + Math.random() * 500);
+
+            grid.appendChild(box);
+        }
+
+        // Variable to control the blocking loop
+        let loopIntensity = 0;
+
+        loopSlider.addEventListener('input', (e) => {
+            loopIntensity = parseInt(e.target.value);
+            sliderValueDisplay.textContent = loopIntensity + "%";
+        });
+
+        // Loop function that runs periodically to block the main thread
+        function performLoop() {
+            if (loopIntensity > 0) {
+                // The higher the intensity, the longer we block the thread
+                const start = performance.now();
+                const duration = loopIntensity * 20; // Up to 2000ms blocking per cycle at max
+                console.log(`Blocking for ${duration}ms...`);
+                while (performance.now() - start < duration) {
+                    // Block the thread
+                }
+            }
+            // Schedule the next check
+            setTimeout(performLoop, 100);
+        }
+
+        // Start the monitoring loop
+        performLoop();
+    </script>
+</body>
+</html>
